@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>QA Team Summary Report</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @media print {
+            body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+            .no-print { display: none !important; }
+            details { display: block; }
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-900 antialiased min-h-screen">
+    <div class="max-w-6xl mx-auto p-5 space-y-5">
+        <div class="rounded-2xl bg-white border border-slate-200 p-5 shadow-sm flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <h1 class="text-2xl font-bold text-slate-900">QA Execution Summary Report</h1>
+                <p class="text-sm text-slate-500 mt-1">
+                    Generated 3/12/2026, 11:26:11 am · Target: <code class="font-mono text-slate-700">http://localhost:8000</code> · Total Time: <strong>38ms</strong>
+                </p>
+            </div>
+            <button type="button" onclick="window.print()" class="no-print px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
+                Save / Print PDF
+            </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-5 gap-3">
+            <div class="rounded-xl bg-white border border-slate-200 p-4">
+                <div class="text-xs font-semibold text-slate-500 uppercase">Total Cases</div>
+                <div class="text-2xl font-bold mt-1">0</div>
+            </div>
+            <div class="rounded-xl bg-emerald-50 border border-emerald-200 p-4">
+                <div class="text-xs font-semibold text-emerald-700 uppercase">Passed</div>
+                <div class="text-2xl font-bold text-emerald-800 mt-1">0</div>
+            </div>
+            <div class="rounded-xl bg-rose-50 border border-rose-200 p-4">
+                <div class="text-xs font-semibold text-rose-700 uppercase">Failed</div>
+                <div class="text-2xl font-bold text-rose-800 mt-1">0</div>
+            </div>
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-4">
+                <div class="text-xs font-semibold text-amber-700 uppercase">Skipped</div>
+                <div class="text-2xl font-bold text-amber-800 mt-1">0</div>
+            </div>
+            <div class="rounded-xl bg-indigo-50 border border-indigo-200 p-4">
+                <div class="text-xs font-semibold text-indigo-700 uppercase">Pass Rate</div>
+                <div class="text-2xl font-bold text-indigo-800 mt-1">0%</div>
+            </div>
+        </div>
+
+        <div class="rounded-2xl bg-white border border-slate-200 p-4 space-y-3">
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Modules (Click to Filter)</div>
+            <div class="flex flex-wrap gap-2">
+                <button type="button" onclick="filterByModule('all')" class="rounded-xl border border-slate-300 bg-slate-100 px-3.5 py-2.5 text-left hover:bg-slate-200">
+                    <div class="text-xs font-bold uppercase tracking-wider text-slate-600">All Modules</div>
+                    <div class="text-sm font-semibold text-slate-800 mt-0.5">0 cases</div>
+                </button>
+                
+            </div>
+        </div>
+
+        <div class="no-print rounded-2xl bg-white border border-slate-200 p-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="setStatusFilter('all')" class="status-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white" data-filter="all">All</button>
+                <button type="button" onclick="setStatusFilter('failed')" class="status-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700" data-filter="failed">Failed Only</button>
+                <button type="button" onclick="setStatusFilter('passed')" class="status-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700" data-filter="passed">Passed</button>
+                <button type="button" onclick="setStatusFilter('skipped')" class="status-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700" data-filter="skipped">Skipped</button>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+                <input id="searchBox" type="text" oninput="applyFilters()" placeholder="Search TC-NNN or scenario..." class="px-3 py-1.5 rounded-lg border border-slate-300 text-sm w-60" />
+                <button type="button" onclick="toggleAll(true)" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-100">Expand All</button>
+                <button type="button" onclick="toggleAll(false)" class="px-3 py-1.5 rounded-lg border border-slate-300 text-xs font-semibold hover:bg-slate-100">Collapse All</button>
+            </div>
+        </div>
+
+        <div class="space-y-4">
+            
+        </div>
+    </div>
+
+    <div id="lightbox" class="fixed inset-0 bg-black/80 hidden items-center justify-center p-4 z-50" onclick="closeLightbox()">
+        <div class="bg-white rounded-2xl max-w-5xl w-full max-h-[92vh] overflow-auto p-4 space-y-2" onclick="event.stopPropagation()">
+            <div class="flex items-center justify-between">
+                <div id="lightboxLabel" class="text-sm font-bold text-slate-800"></div>
+                <button type="button" onclick="closeLightbox()" class="px-3 py-1 rounded-lg bg-slate-100 text-xs font-bold">Close</button>
+            </div>
+            <img id="lightboxImg" src="" alt="Screenshot" class="w-full rounded-lg border border-slate-200" />
+        </div>
+    </div>
+
+    <script>
+        let currentStatus = 'all';
+        let currentModule = 'all';
+
+        function setStatusFilter(status) {
+            currentStatus = status;
+            document.querySelectorAll('.status-btn').forEach(btn => {
+                const active = btn.dataset.filter === status;
+                btn.className = active
+                    ? 'status-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-900 text-white'
+                    : 'status-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 text-slate-700';
+            });
+            applyFilters();
+        }
+
+        function filterByModule(mod) {
+            currentModule = mod;
+            applyFilters();
+        }
+
+        function toggleAll(open) {
+            document.querySelectorAll('details.feature-group').forEach(d => {
+                if (d.style.display !== 'none') d.open = open;
+            });
+        }
+
+        function applyFilters() {
+            const q = (document.getElementById('searchBox').value || '').trim().toLowerCase();
+            document.querySelectorAll('details.feature-group').forEach(group => {
+                const groupMod = group.dataset.module;
+                const modMatch = currentModule === 'all' || groupMod === currentModule;
+                let visibleRows = 0;
+                group.querySelectorAll('tr.test-row').forEach(row => {
+                    const statusMatch = currentStatus === 'all' || row.dataset.status === currentStatus;
+                    const textMatch = !q || row.dataset.search.includes(q);
+                    const show = modMatch && statusMatch && textMatch;
+                    row.style.display = show ? '' : 'none';
+                    if (show) visibleRows++;
+                });
+                group.style.display = visibleRows > 0 ? '' : 'none';
+                if ((q || currentStatus === 'failed' || currentModule !== 'all') && visibleRows > 0) {
+                    group.open = true;
+                }
+            });
+        }
+
+        function openLightbox(src, label) {
+            document.getElementById('lightboxImg').src = src;
+            document.getElementById('lightboxLabel').textContent = label;
+            const lb = document.getElementById('lightbox');
+            lb.classList.remove('hidden');
+            lb.classList.add('flex');
+        }
+
+        function closeLightbox() {
+            const lb = document.getElementById('lightbox');
+            lb.classList.add('hidden');
+            lb.classList.remove('flex');
+        }
+    </script>
+</body>
+</html>

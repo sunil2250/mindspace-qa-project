@@ -1,0 +1,1016 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Mindspace</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+    <script src="https://accounts.google.com/gsi/client" async defer></script>
+    <script type="module" src="js/mindspace-hub.js?v=5"></script>
+</head>
+
+<body>
+    <div id="toasts" aria-live="polite"></div>
+    <section id="auth" class="auth">
+        <div class="intro"><a class="brand"><b>M</b> Mindspace</a>
+            <div><i>PERSONAL KNOWLEDGE BASE</i>
+                <h1>Everything you learn, in one calm place.</h1>
+                <p>Keep notes, extract knowledge from PDFs, and find what matters in seconds.</p>
+            </div><small>✓ Your workspace &nbsp; ✓ Secure sign-in &nbsp; ✓ Searchable library</small>
+
+        </div>
+        <div class="authform">
+            <form id="loginForm" novalidate><i>WELCOME BACK</i>
+                <h2>Sign in to Mindspace</h2>
+                <p>Use your existing account to continue.</p>
+                <div class="admin-choice">
+                    <span>Are you an admin?</span>
+                    <label class="admin-choice-toggle">
+                        <input id="adminLoginToggle" type="checkbox">
+                        <span>Yes</span>
+                    </label>
+                </div>
+                <label>Email<input id="username" type="email" autocomplete="username"
+                        placeholder="you@example.com"></label><label>Password<input id="password" type="password" autocomplete="current-password"
+                        placeholder="Enter your password"></label><button type="submit" class="primary">Sign in</button>
+                <div id="g_id_onload"
+                    data-client_id="724547453510-5t33d4tff6iqscd6n8ifsn4b3treqkk6.apps.googleusercontent.com"
+                    data-callback="handleGoogleLogin">
+                </div>
+
+                <div class="g_id_signin"></div>
+                <div id="loginResult" class="status"></div>
+                <p class="center">New here? <button type="button" class="link" data-auth="signup">Create an
+                        account</button></p>
+            </form>
+            <form id="adminLoginForm" class="hidden" novalidate><i>ADMIN ACCESS</i>
+                <h2>Admin sign in</h2>
+                <p>Use your Cognito admin account.</p>
+                <label>Email<input id="adminEmail" type="email" autocomplete="username" placeholder="admin@mindspace.com"></label>
+                <label>Password<input id="adminPassword" type="password" autocomplete="current-password" placeholder="Enter your password"></label>
+                <button type="submit" class="primary">Admin Sign in</button>
+                <div id="adminLoginResult" class="status"></div>
+                <p class="center"><button type="button" class="link" id="backToUserLogin">Back to user login</button>
+                </p>
+            </form>
+            <form id="signupForm" class="hidden" novalidate><i>GET STARTED</i>
+                <h2>Create your account</h2>
+                <p>Build a home for your knowledge.</p>
+                <div class="grid"><label>Full name<input id="signupName"
+                            placeholder="Your full name"></label><label>Mobile number<input id="signupPhone"
+                            placeholder="+919876543210"></label><label>Gender<select id="signupGender">
+                            <option value="">Select gender</option>
+                            <option value="male">Male</option>
+                            <option value="female">Female</option>
+                            <option value="other">Other</option>
+                            <option value="prefer_not_to_say">Prefer not to say</option>
+                        </select></label><label>Date of birth<input id="signupBirthdate" type="date"></label></div>
+                <label>Email<input id="signupEmail" type="email" autocomplete="email"
+                        placeholder="you@example.com"></label><label>Password<input id="signupPassword" type="password" autocomplete="new-password"
+                        placeholder="Create a password"></label>
+                <div id="passwordStrength" class="pw-strength" aria-live="polite"></div>
+                <button type="submit" class="primary">Create
+                    account</button>
+                <div id="signupResult" class="status"></div>
+                <p class="center">Already have an account? <button type="button" class="link" data-auth="login">Sign
+                        in</button></p>
+            </form>
+        </div>
+    </section>
+    <div id="app" class="app hidden">
+        <aside id="sidebar"><a id="authBrand" class="brand"><b>M</b> Mindspace</a>
+            <div id="guestSidebarInfo" class="guest-info hidden">
+                <p class="guest-badge">👤 Guest Mode</p>
+                <p class="guest-message">You are browsing Mindspace as a guest.</p>
+            </div>
+            <nav id="authNav"><button class="nav active" data-page="dashboard">⌂ <span>Dashboard</span></button><button
+                    class="nav" data-page="notes">▤ <span>Notes</span></button><button class="nav" data-page="pdfs">▧
+                    <span>PDFs</span></button><button class="nav" data-page="search">⌕
+                    <span>Search</span></button><button class="nav" data-page="ask">✦ <span>Ask
+                        AI</span></button><button class="nav" data-page="favorites">☆
+                    <span>Favorites</span></button><button class="nav" data-page="billing">💎 <span>Plans &amp;
+                        Billing</span></button><button class="nav" data-page="teams">👥 <span>Teams &amp; RBAC</span></button><button class="nav" data-page="security">🔒 <span>Security &amp; 2FA</span></button><button id="adminNavBtn" class="nav hidden" data-page="admin">🛡
+                    <span>Admin</span></button>
+            </nav>
+            <nav id="guestNav" class="hidden"><button class="nav active" data-page="public">🌐 <span>Public
+                        Notes</span></button></nav>
+            <div id="authSideBottom" class="sidebottom"><button class="nav" data-page="settings">⚙
+                    <span>Settings</span></button><button class="user" data-page="settings"><b
+                        id="initial">U</b><span><strong id="userName">Your
+                            account</strong><small id="userEmail">Profile & settings</small></span></button><button
+                    id="logoutButton" class="link danger">Sign out</button>
+                <div id="logoutResult" class="status"></div>
+            </div>
+            <div id="guestSideBottom" class="sidebottom hidden">
+                <button id="guestSignInBtn" type="button" class="primary full-width">Sign in</button>
+                <button id="guestExitBtn" type="button" class="secondary full-width" style="margin-top: 8px;">Exit guest
+                    mode</button>
+            </div>
+        </aside>
+        <main>
+            <header><button id="menu" class="mobile">☰</button>
+                <div><i id="kicker">OVERVIEW</i>
+                    <h2 id="pageTitle">Dashboard</h2>
+                </div>
+                <div><span id="premiumStatusBadge" class="badge premium-badge hidden">★ Premium</span><button
+                        id="commandPaletteBtn" class="secondary" title="Command Palette (Ctrl+K)">⌘K</button><button
+                        id="quickSearch" class="icon">⌕</button><button class="primary" data-action="new">+ New
+                        note</button><button id="buyPremiumBtn" class="secondary" style="margin-left: 8px;">💳 Buy
+                        Premium</button></div>
+            </header>
+            <div class="content">
+                <section id="dashboardPage" class="page active">
+                    <div class="heading">
+                        <div>
+                            <h1 id="welcome">Welcome back</h1>
+                            <p>Your knowledge at a glance.</p>
+                        </div>
+                        <div><button class="primary" data-action="new">+ New note</button><button class="secondary"
+                                data-action="upload">Upload PDF</button></div>
+                    </div>
+                    <div class="stats">
+                        <article><span>Notes</span><b id="noteCount">—</b><small>Across all sources</small></article>
+                        <article><span>PDFs</span><b id="pdfCount">—</b><small>Uploaded knowledge</small></article>
+                    </div>
+                    <div class="cols">
+                        <article class="surface">
+                            <div class="heading small">
+                                <div>
+                                    <h2>Recent notes</h2>
+                                    <p>Continue where you left off.</p>
+                                </div><button class="link" data-page="notes">View all</button>
+                            </div>
+                            <div id="dashboardNotes"></div>
+                        </article>
+                        <article class="surface">
+                            <h2>Keep building your library</h2>
+                            <p>Capture an idea, add a reference PDF, or find knowledge already in your workspace.</p>
+                            <button class="action" data-action="new">✎ <span><b>Create a note</b><small>Capture a
+                                        thought in seconds</small></span>›</button><button class="action"
+                                data-action="upload">▧ <span><b>Upload a PDF</b><small>Extract searchable
+                                        knowledge</small></span>›</button><button class="action" data-page="search">⌕
+                                <span><b>Search your library</b><small>Notes and PDFs together</small></span>›</button>
+                        </article>
+                    </div>
+                </section>
+                <section id="notesPage" class="page">
+                    <div class="heading">
+                        <div>
+                            <h1>Your notes</h1>
+                            <p>Everything captured in your personal library.</p>
+                        </div>
+                        <div class="heading-actions">
+                            <button id="openTemplateModalBtn" type="button" class="secondary">📋 Templates</button>
+                            <button id="createShareLinkBtn" type="button" class="secondary">🔗 Share Link</button>
+                            <button id="manageCollectionsBtn" type="button" class="secondary">Collections</button>
+                            <button id="openImportModalBtn" type="button" class="secondary">Import JSON</button>
+                            <button id="exportNotesJsonBtn" type="button" class="secondary">Export JSON</button>
+                            <button id="exportNotesCsvBtn" type="button" class="secondary">Export CSV</button>
+                            <button class="primary" data-action="new">+ New note</button>
+                        </div>
+                    </div>
+                    <div class="toolbar workspace-toolbar">
+                        <label class="inline-check toolbar-select-all"><input id="selectAllNotes" type="checkbox"> Select page</label>
+                        <input id="notesFilter" type="search" placeholder="⌕ Filter loaded notes...">
+                        <select id="notesCategoryFilter" aria-label="Filter by category">
+                            <option value="all">All categories</option>
+                            <option value="General">General</option>
+                            <option value="Work">Work</option>
+                            <option value="Study">Study</option>
+                            <option value="Personal">Personal</option>
+                        </select>
+                        <select id="notesPriorityFilter" aria-label="Filter by priority">
+                            <option value="all">All priorities</option>
+                            <option value="High">High priority</option>
+                            <option value="Medium">Medium priority</option>
+                            <option value="Low">Low priority</option>
+                        </select>
+                        <select id="notesTypeFilter" aria-label="Filter by type">
+                            <option value="all">All types</option>
+                            <option value="manual">Manual notes</option>
+                            <option value="pdf">PDF extracts</option>
+                        </select>
+                        <select id="notesSort" aria-label="Sort notes">
+                            <option value="pinned_newest">Pinned + Newest</option>
+                            <option value="oldest">Oldest first</option>
+                            <option value="title_asc">Title A–Z</option>
+                            <option value="priority_desc">Priority High→Low</option>
+                        </select>
+                        <select id="notesViewMode" aria-label="View mode">
+                            <option value="active">Active library</option>
+                            <option value="trash">Trash</option>
+                        </select>
+                        <select id="notesPageSize" aria-label="Notes per page">
+                            <option value="6">6 / page</option>
+                            <option value="12">12 / page</option>
+                            <option value="all">Show all</option>
+                        </select>
+                        <div id="notesResult" class="status"></div>
+                    </div>
+                    <div id="activeTagBar" class="active-tag-bar hidden">
+                        <span>Filtered by tag: <strong id="activeTagLabel"></strong></span>
+                        <button id="clearTagFilterBtn" type="button" class="secondary">Clear tag ×</button>
+                    </div>
+                    <div id="bulkToolbar" class="bulk-bar hidden">
+                        <span id="bulkSelectedCount">0 selected</span>
+                        <select id="bulkCategorySelect" aria-label="Bulk category">
+                            <option value="General">General</option>
+                            <option value="Work">Work</option>
+                            <option value="Study">Study</option>
+                            <option value="Personal">Personal</option>
+                        </select>
+                        <button id="bulkApplyCategoryBtn" type="button" class="secondary">Move Category</button>
+                        <button id="bulkFavoriteBtn" type="button" class="secondary">Toggle Favorite</button>
+                        <button id="bulkTrashBtn" type="button" class="secondary danger">Move to Trash</button>
+                        <button id="bulkRestoreBtn" type="button" class="secondary hidden">Restore Selected</button>
+                    </div>
+                    <div id="notesList" class="cards"></div>
+                    <div id="notesPagination" class="pagination hidden">
+                        <button id="prevNotesPage" type="button" class="secondary">← Previous</button>
+                        <span id="notesPageInfo">Page 1 of 1</span>
+                        <button id="nextNotesPage" type="button" class="secondary">Next →</button>
+                    </div>
+                </section>
+                <section id="pdfsPage" class="page">
+                    <div class="heading">
+                        <div>
+                            <h1>PDF library</h1>
+                            <p>Upload PDFs and keep extracted knowledge searchable.</p>
+                        </div><button class="primary" data-action="upload">Upload PDF</button>
+                    </div>
+                    <div class="upload"><b>▧</b><span><strong>Add a PDF to your library</strong><small>It will be
+                                processed in the background and added to your notes when ready.</small></span><label
+                            class="secondary" for="pdfFile">Choose PDF</label><input id="pdfFile" type="file"
+                            accept="application/pdf" hidden><button id="uploadButton" class="primary">Upload</button>
+                    </div>
+                    <div id="uploadResult" class="status"></div>
+                    <div id="pdfList" class="cards"></div>
+                </section>
+                <section id="searchPage" class="page">
+                    <div class="searchhero"><i>KNOWLEDGE SEARCH</i>
+                        <h1>Find anything in your notes.</h1>
+                        <p>Search your manual notes and PDF extracts in one place.</p>
+                        <form id="searchForm" novalidate><input id="searchQuery" type="search"
+                                placeholder="Search your notes and PDFs..."><button type="submit"
+                                class="primary">Search</button>
+                        </form>
+                        <div id="searchHistoryBar" class="search-history hidden">
+                            <span>Recent:</span>
+                            <div id="searchHistoryChips" class="history-chips"></div>
+                            <button id="clearSearchHistoryBtn" type="button" class="link">Clear history</button>
+                        </div>
+                    </div>
+                    <div id="searchResult" class="status"></div>
+                    <div id="searchList" class="results">
+                        <div class="empty">Try a topic, phrase, or keyword.</div>
+                    </div>
+                </section>
+                <section id="askPage" class="page narrow"><i>COMING SOON</i>
+                    <h1>Ask your notes</h1>
+                    <p>Ask anything about your notes and PDFs. This interface is ready for a future AI connection.</p>
+                    <div class="ask"><textarea id="askQuestion"
+                            placeholder="What are the three types of machine learning?"></textarea><button
+                            id="askButton" class="primary">Ask AI</button></div>
+                    <article class="surface">
+                        <h2>Answer</h2>
+                        <p id="askAnswer">AI answers will appear here.</p>
+                        <h2>Sources</h2>
+                        <p>Machine Learning Study Notes.pdf<br>AWS Notes</p>
+                    </article>
+                </section>
+                <section id="favoritesPage" class="page">
+                    <div class="heading">
+                        <div>
+                            <h1>Favorites</h1>
+                            <p>Keep notes you return to often close at hand.</p>
+                        </div>
+                    </div>
+                    <div id="favoritesList" class="cards"></div>
+                </section>
+                <section id="billingPage" class="page">
+                    <div class="heading">
+                        <div>
+                            <h1>Plans &amp; Billing</h1>
+                            <p>Upgrade your Mindspace workspace with multi-step checkout, promo codes, wallet credits, and refunds.</p>
+                        </div>
+                        <div class="heading-actions">
+                            <span id="walletBalanceBadge" class="badge">Wallet: ₹200</span>
+                            <button id="openTopupModalBtn" type="button" class="secondary" style="font-size:12px; padding:4px 8px;">+ Top-up</button>
+                            <span id="billingCurrentTierBadge" class="badge">Free Plan</span>
+                            <button id="downloadGstInvoiceBtn" type="button" class="secondary" style="font-size:12px; padding:4px 8px;">📄 GST Invoice</button>
+                        </div>
+                    </div>
+                    <div class="wizard-steps" role="tablist" aria-label="Checkout steps">
+                        <span class="wizard-step active" data-step-indicator="1">1. Select Plan</span>
+                        <span class="wizard-step" data-step-indicator="2">2. Billing, Method &amp; Promo</span>
+                        <span class="wizard-step" data-step-indicator="3">3. Review &amp; Pay</span>
+                    </div>
+                    <div id="billingStep1" class="surface billing-step">
+                        <h2>Choose your plan</h2>
+                        <div class="plan-grid">
+                            <label class="plan-card selected" data-plan="pro_monthly">
+                                <input type="radio" name="billingPlan" value="pro_monthly" checked>
+                                <strong>Pro Monthly</strong>
+                                <b class="plan-price">₹299<span>/mo</span></b>
+                                <small>Ask AI + unlimited PDF extraction</small>
+                            </label>
+                            <label class="plan-card" data-plan="pro_annual">
+                                <input type="radio" name="billingPlan" value="pro_annual">
+                                <strong>Pro Annual</strong>
+                                <b class="plan-price">₹2,499<span>/yr</span></b>
+                                <small>Save 30% + priority sync</small>
+                            </label>
+                            <label class="plan-card" data-plan="team_annual">
+                                <input type="radio" name="billingPlan" value="team_annual">
+                                <strong>Team Workspace</strong>
+                                <b class="plan-price">₹5,999<span>/yr</span></b>
+                                <small>Shared library &amp; admin controls</small>
+                            </label>
+                        </div>
+                        <div class="billing-row">
+                            <label>Seats (1–10)<input id="billingSeats" type="number" min="1" max="10" value="1"></label>
+                        </div>
+                        <div class="end">
+                            <button id="billingNext1Btn" type="button" class="primary">Continue to Billing →</button>
+                        </div>
+                    </div>
+                    <div id="billingStep2" class="surface billing-step hidden">
+                        <h2>Billing details, payment method &amp; promo</h2>
+                        <div class="grid">
+                            <label>Billing Name<input id="billingName" placeholder="Full legal name"></label>
+                            <label>Billing Email<input id="billingEmail" type="email" placeholder="billing@example.com"></label>
+                            <label>Company GSTIN (optional)<input id="billingGstin" placeholder="e.g. 29ABCDE1234F1Z5" maxlength="15"></label>
+                            <label>Payment Method
+                                <select id="billingPaymentMethod">
+                                    <option value="razorpay_gateway">Razorpay Checkout</option>
+                                    <option value="card">Credit / Debit Card</option>
+                                    <option value="upi">UPI ID</option>
+                                    <option value="netbanking">NetBanking</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div id="cardMethodFields" class="grid method-fields hidden" style="margin-top: 10px;">
+                            <label>Card Number<input id="billingCardNumber" placeholder="4532 1488 0343 6467" maxlength="19"></label>
+                            <label>Expiry (MM/YY)<input id="billingCardExpiry" placeholder="12/28" maxlength="5"></label>
+                            <label>CVV<input id="billingCardCvv" type="password" placeholder="123" maxlength="4"></label>
+                        </div>
+                        <div id="upiMethodFields" class="method-fields hidden" style="margin-top: 10px;">
+                            <label>UPI ID<input id="billingUpiId" placeholder="username@okaxis"></label>
+                        </div>
+                        <div id="netbankingMethodFields" class="method-fields hidden" style="margin-top: 10px;">
+                            <label>Select Bank
+                                <select id="billingBankName">
+                                    <option value="">Choose your bank</option>
+                                    <option value="HDFC">HDFC Bank</option>
+                                    <option value="ICICI">ICICI Bank</option>
+                                    <option value="SBI">State Bank of India</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="promo-row">
+                            <label>Promo Code (try <code>SAVE20</code> or <code>STUDENT50</code>)
+                                <input id="billingPromoCode" placeholder="Enter promo code">
+                            </label>
+                            <button id="applyPromoBtn" type="button" class="secondary">Apply</button>
+                        </div>
+                        <div style="margin-top: 12px;">
+                            <label class="inline-check">
+                                <input id="applyWalletCredits" type="checkbox"> Apply available wallet credits (<span id="walletAvailableText">₹200</span>)
+                            </label>
+                        </div>
+                        <div id="billingStep2Status" class="status"></div>
+                        <div class="price-breakdown" id="billingPriceBreakdown"></div>
+                        <div class="end">
+                            <button id="billingBack2Btn" type="button" class="secondary">← Back</button>
+                            <button id="billingNext2Btn" type="button" class="primary">Review Order →</button>
+                        </div>
+                    </div>
+                    <div id="billingStep3" class="surface billing-step hidden">
+                        <h2>Review &amp; complete payment</h2>
+                        <div id="billingOrderSummary" class="order-summary"></div>
+                        <div id="billingStep3Status" class="status"></div>
+                        <div class="end">
+                            <button id="billingBack3Btn" type="button" class="secondary">← Back</button>
+                            <button id="billingPayBtn" type="button" class="primary">Pay with Razorpay</button>
+                        </div>
+                    </div>
+                    <article class="surface" style="margin-top: 20px;">
+                        <div class="heading small">
+                            <div>
+                                <h2>Transaction Ledger &amp; Invoices</h2>
+                                <p>Verified payments, refund requests, and downloadable receipts.</p>
+                            </div>
+                            <select id="ledgerStatusFilter" aria-label="Filter transactions by status" style="width: auto;">
+                                <option value="all">All statuses</option>
+                                <option value="Paid">Paid</option>
+                                <option value="Refund Requested">Refund Requested</option>
+                                <option value="Refunded">Refunded</option>
+                            </select>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table" id="billingInvoicesTable">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice ID</th>
+                                        <th>Plan</th>
+                                        <th>Method</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="billingInvoicesBody">
+                                    <tr><td colspan="6" class="empty-cell">No invoices yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+                <section id="settingsPage" class="page">
+                    <div class="heading">
+                        <div>
+                            <h1>Settings</h1>
+                            <p>Manage your Cognito profile.</p>
+                        </div><button id="refreshProfile" class="secondary">Refresh profile</button>
+                    </div>
+                    <div class="cols settings">
+                        <article class="surface">
+                            <h2>Profile</h2>
+                            <form id="profileForm" class="grid"><label>Full name<input
+                                        id="updateName"></label><label>Email<input id="profileEmail"
+                                        readonly></label><label>Mobile<input id="updatePhone"
+                                        placeholder="+919876543210"></label><label>Gender<select id="updateGender">
+                                        <option value="">Select gender</option>
+                                        <option value="male">Male</option>
+                                        <option value="female">Female</option>
+                                        <option value="other">Other</option>
+                                        <option value="prefer_not_to_say">Prefer not to say</option>
+                                    </select></label><label>Date of birth<input id="updateBirthdate"
+                                        type="date"></label><label>User ID<input id="profileUserId"
+                                        readonly></label><button type="submit" class="primary">Update profile</button>
+                            </form>
+                            <div id="updateResult" class="status"></div>
+                        </article>
+                        <article class="surface profile"><b id="profileInitial">U</b>
+                            <h2 id="profileName">Your profile</h2>
+                            <p id="profileEmailSummary">Account information will appear here.</p>
+                            <div id="meResult" class="status"></div>
+                        </article>
+                    </div>
+                </section>
+                <section id="publicPage" class="page">
+                    <div class="heading">
+                        <div>
+                            <h1>Browse Public Notes</h1>
+                            <p>Enter a public note ID to view publicly shared content.</p>
+                        </div>
+                    </div>
+                    <div class="public-viewer">
+                        <form id="publicNoteForm" class="public-form" novalidate>
+                            <div class="form-group">
+                                <label for="publicNoteId">Public Note ID</label>
+                                <input id="publicNoteId" type="text" placeholder="e.g., note-001">
+                            </div>
+                            <button class="primary" type="submit">View Public Note</button>
+                        </form>
+                        <div id="publicNoteViewResult" class="status"></div>
+                        <article id="publicNoteContent" class="public-note-view" style="display: none;">
+                            <h2 id="publicNoteTitle">Note Title</h2>
+                            <div id="publicNoteBody" class="note-body">Note content</div>
+                            <small id="publicNoteDate" class="meta">Created: --</small>
+                        </article>
+                    </div>
+                </section>
+                <section id="adminPage" class="page">
+                    <div class="heading">
+                        <div>
+                            <h1>Admin Dashboard</h1>
+                            <p>System overview for authorized administrators.</p>
+                        </div>
+                        <button id="adminExportCsvBtn" type="button" class="secondary">Export Users CSV</button>
+                    </div>
+                    <div class="admin-stats">
+                        <article class="surface admin-stat-card">
+                            <span>Total Users</span>
+                            <b id="adminTotalUsers">0</b>
+                        </article>
+                        <article class="surface admin-stat-card">
+                            <span>Total Notes</span>
+                            <b id="adminTotalNotes">0</b>
+                        </article>
+                        <article class="surface admin-stat-card">
+                            <span>Total PDFs</span>
+                            <b id="adminTotalPdfs">0</b>
+                        </article>
+                    </div>
+                    <div id="adminDashboardResult" class="status"></div>
+                    <article class="surface" style="margin-top: 20px;">
+                        <div class="heading small">
+                            <div>
+                                <h2>User &amp; Role Directory</h2>
+                                <p>Search, filter, sort, and manage workspace access.</p>
+                            </div>
+                        </div>
+                        <div class="toolbar workspace-toolbar">
+                            <input id="adminUserSearch" type="search" placeholder="⌕ Search name or email...">
+                            <select id="adminRoleFilter" aria-label="Filter by role">
+                                <option value="all">All roles</option>
+                                <option value="admin">Admin</option>
+                                <option value="premium">Premium</option>
+                                <option value="member">Member</option>
+                            </select>
+                            <select id="adminStatusFilter" aria-label="Filter by status">
+                                <option value="all">All statuses</option>
+                                <option value="active">Active</option>
+                                <option value="suspended">Suspended</option>
+                            </select>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table" id="adminUsersTable">
+                                <thead>
+                                    <tr>
+                                        <th><button type="button" class="sort-btn" data-admin-sort="name">Name ⇅</button></th>
+                                        <th>Email</th>
+                                        <th><button type="button" class="sort-btn" data-admin-sort="role">Role ⇅</button></th>
+                                        <th><button type="button" class="sort-btn" data-admin-sort="notes">Notes ⇅</button></th>
+                                        <th><button type="button" class="sort-btn" data-admin-sort="status">Status ⇅</button></th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminUsersBody"></tbody>
+                            </table>
+                        </div>
+                        <div id="adminPagination" class="pagination">
+                            <button id="adminPrevPage" type="button" class="secondary">← Previous</button>
+                            <span id="adminPageInfo">Page 1 of 1</span>
+                            <button id="adminNextPage" type="button" class="secondary">Next →</button>
+                        </div>
+                    </article>
+                    <article class="surface" style="margin-top: 20px;">
+                        <div class="heading small">
+                            <div>
+                                <h2>Security &amp; Billing Audit Log</h2>
+                                <p>Immutable trail of authentication, payment, refund, and admin events.</p>
+                            </div>
+                            <select id="adminAuditFilter" aria-label="Filter audit logs" style="width: auto;">
+                                <option value="all">All events</option>
+                                <option value="AUTH">Auth</option>
+                                <option value="BILLING">Billing &amp; Refunds</option>
+                                <option value="ADMIN">Admin</option>
+                                <option value="WORKSPACE">Workspace</option>
+                            </select>
+                        </div>
+                        <div class="table-wrap">
+                            <table class="data-table" id="adminAuditTable">
+                                <thead>
+                                    <tr>
+                                        <th>Timestamp</th>
+                                        <th>Category</th>
+                                        <th>Event</th>
+                                        <th>Details</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="adminAuditBody">
+                                    <tr><td colspan="4" class="empty-cell">No audit events recorded yet.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+                <section id="teamsPage" class="page">
+                    <div class="heading">
+                        <div>
+                            <h1>Teams &amp; Organizations</h1>
+                            <p>Collaborative multi-tenant workspaces, granular RBAC, shared knowledge, and maker-checker approvals.</p>
+                        </div>
+                        <div class="heading-actions" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+                            <span id="activeOrgRoleBadge" class="badge">Personal</span>
+                            <select id="activeOrgSelect" aria-label="Select active workspace" style="min-width:180px;">
+                                <option value="">Personal Workspace</option>
+                            </select>
+                            <button id="toggleCreateOrgBtn" type="button" class="primary">+ New Team</button>
+                        </div>
+                    </div>
+                    <div id="createOrgPanel" class="surface hidden" style="margin-bottom: 20px;">
+                        <h3>Create New Organization</h3>
+                        <div class="grid" style="grid-template-columns: 2fr 3fr auto; gap: 12px; align-items: end;">
+                            <label>Organization Name<input id="newOrgName" placeholder="e.g. Engineering Team"></label>
+                            <label>Description<input id="newOrgDesc" placeholder="Optional team description"></label>
+                            <button id="submitCreateOrgBtn" type="button" class="primary">Create</button>
+                        </div>
+                        <div id="createOrgResult" class="status"></div>
+                    </div>
+                    <article class="surface" style="margin-bottom: 20px;">
+                        <div class="toolbar" style="margin-bottom: 12px;">
+                            <div>
+                                <h3 style="margin: 0;">Invite Team Member (RBAC)</h3>
+                                <p style="margin: 4px 0 0; font-size: 13px; color: #64748b;">Assign least-privilege roles and share a working local invite link.</p>
+                            </div>
+                        </div>
+                        <div class="grid" style="grid-template-columns: 3fr 2fr auto; gap: 12px; align-items: end;">
+                            <label>Member Email<input id="inviteMemberEmail" type="email" placeholder="colleague@company.com"></label>
+                            <label>RBAC Role
+                                <select id="inviteMemberRole">
+                                    <option value="Editor">Editor (Create &amp; edit notes)</option>
+                                    <option value="Viewer">Viewer (Read-only access)</option>
+                                    <option value="Finance">Finance (Billing &amp; invoices)</option>
+                                    <option value="Admin">Admin (Manage members &amp; settings)</option>
+                                </select>
+                            </label>
+                            <button id="sendInviteBtn" type="button" class="primary">Send Invite</button>
+                        </div>
+                        <div id="inviteResult" class="status"></div>
+                    </article>
+                    <article class="surface" style="margin-bottom: 20px;">
+                        <h3>Team Members</h3>
+                        <div class="table-container">
+                            <table id="teamMembersTable">
+                                <thead>
+                                    <tr><th>Member</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr>
+                                </thead>
+                                <tbody id="teamMembersBody">
+                                    <tr><td colspan="6" class="empty-cell">Select or create an organization to view members.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                    <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                        <article class="surface">
+                            <h3>Shared Team Notes</h3>
+                            <div class="grid" style="grid-template-columns: 2fr 1fr auto; gap: 8px; margin-bottom: 12px;">
+                                <select id="shareNoteSelect" aria-label="Select note to share"><option value="">Select a note...</option></select>
+                                <select id="sharePermission"><option value="view">View</option><option value="edit">Edit</option></select>
+                                <button id="shareNoteBtn" type="button" class="secondary">Share</button>
+                            </div>
+                            <div id="sharedNotesList" class="cards" style="max-height: 250px; overflow-y: auto;">
+                                <p class="empty-cell" style="padding:12px;">No notes shared with this team yet.</p>
+                            </div>
+                        </article>
+                        <article class="surface">
+                            <h3>Note Comments &amp; Mentions (@user)</h3>
+                            <div id="teamCommentsContainer" style="max-height: 200px; overflow-y: auto; margin-bottom: 12px;">
+                                <p class="empty-cell" style="padding:12px;">Select a note to view and add team discussions.</p>
+                            </div>
+                            <div style="display: flex; gap: 8px;">
+                                <input id="newCommentInput" placeholder="Add comment... use @name to mention" style="flex: 1;">
+                                <button id="postCommentBtn" type="button" class="primary">Post</button>
+                            </div>
+                        </article>
+                    </div>
+                    <article class="surface">
+                        <div class="toolbar" style="margin-bottom: 12px; gap: 8px;">
+                            <div style="flex: 1;">
+                                <h3 style="margin: 0;">Maker-Checker Approvals Queue</h3>
+                                <p style="margin: 4px 0 0; font-size: 13px; color: #64748b;">4-Eyes Governance: Maker submits a request; a different Admin must Approve or Reject (self-approval is blocked).</p>
+                            </div>
+                            <button id="requestApprovalBtn" type="button" class="primary">+ Request Approval</button>
+                            <button id="refreshApprovalsBtn" type="button" class="secondary">Refresh Queue</button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr><th>Request ID</th><th>Type</th><th>Description</th><th>Requested By</th><th>Status</th><th>Actions</th></tr>
+                                </thead>
+                                <tbody id="approvalsTableBody">
+                                    <tr><td colspan="6" class="empty-cell">No pending approval requests.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                </section>
+                <section id="securityPage" class="page">
+                    <div class="heading">
+                        <div>
+                            <h1>Security, 2FA &amp; Active Sessions</h1>
+                            <p>Multi-factor authentication, active device sessions, security auditing, and account privacy controls.</p>
+                        </div>
+                    </div>
+                    <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 20px; margin-bottom: 20px;">
+                        <article class="surface">
+                            <h3>Two-Factor Authentication (TOTP / Google Authenticator)</h3>
+                            <p>Add an extra layer of protection requiring an authenticator code when signing in.</p>
+                            <div style="margin: 12px 0;">
+                                <span id="mfaBadge" class="badge" style="background:#e2e8f0; color:#475569;">2FA Disabled</span>
+                            </div>
+                            <div id="mfaSetupContainer" class="hidden" style="margin: 16px 0; padding: 16px; background:#f8fafc; border-radius:8px;">
+                                <p style="font-size:13px; margin-bottom:12px;">Scan this QR code with Google Authenticator, Authy, or 1Password:</p>
+                                <div id="mfaQrPlaceholder" style="text-align: center; margin-bottom: 12px;"></div>
+                                <div style="display: flex; gap: 8px;">
+                                    <input id="mfaVerifyCode" placeholder="6-digit code (e.g. 123456)" maxlength="6" style="max-width: 180px;">
+                                    <button id="verifyMfaBtn" type="button" class="primary">Verify &amp; Enable</button>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 8px; margin-top: 12px;">
+                                <button id="startMfaSetupBtn" type="button" class="primary">Set up 2FA</button>
+                                <button id="disableMfaBtn" type="button" class="secondary hidden danger-btn">Disable 2FA</button>
+                            </div>
+                            <div id="mfaResult" class="status"></div>
+                        </article>
+                        <article class="surface">
+                            <h3>Change Password</h3>
+                            <p>Update your master login credentials securely.</p>
+                            <form id="changePasswordForm" style="margin-top: 12px;">
+                                <label>Current password<input id="currentPasswordInput" type="password" autocomplete="current-password" placeholder="Enter current password"></label>
+                                <label>New password<input id="newPasswordInput" type="password" autocomplete="new-password" placeholder="Enter strong new password"></label>
+                                <button id="submitPasswordChangeBtn" type="submit" class="primary" style="margin-top: 8px;">Update Password</button>
+                                <div id="changePasswordResult" class="status"></div>
+                            </form>
+                        </article>
+                    </div>
+                    <article class="surface" style="margin-bottom: 20px;">
+                        <div class="toolbar" style="margin-bottom: 12px;">
+                            <h3 style="margin: 0; flex: 1;">Active Sessions &amp; Devices</h3>
+                            <button id="signOutAllDevicesBtn" type="button" class="secondary danger-btn">Sign Out All Devices</button>
+                        </div>
+                        <div id="activeSessionsList" class="cards" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 12px;">
+                            <div class="card" style="padding: 12px; border:1px solid #e2e8f0; border-radius:8px;">
+                                <strong>Current Browser</strong>
+                                <p style="font-size:12px; color:#64748b; margin:4px 0;">Active now • Current device</p>
+                                <span class="badge" style="background:#dcfce7; color:#15803d;">This session</span>
+                            </div>
+                        </div>
+                    </article>
+                    <article class="surface" style="margin-bottom: 20px;">
+                        <div class="toolbar" style="margin-bottom: 12px;">
+                            <h3 style="margin: 0; flex: 1;">Login History &amp; Security Events</h3>
+                            <button id="refreshLoginHistoryBtn" type="button" class="secondary">Refresh History</button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr><th>Timestamp</th><th>Action</th><th>Status</th><th>IP / Device</th></tr>
+                                </thead>
+                                <tbody id="loginHistoryBody">
+                                    <tr><td colspan="4" class="empty-cell">Loading login history...</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </article>
+                    <article class="surface" style="border: 1px solid #fee2e2;">
+                        <h3 style="color:#b91c1c;">Privacy &amp; Data Governance</h3>
+                        <p>Under GDPR and compliance regulations, you can export your complete personal workspace data or request account deletion.</p>
+                        <div style="display: flex; gap: 12px; margin-top: 16px;">
+                            <button id="exportFullDataBtn" type="button" class="secondary">📥 Export Full Account JSON</button>
+                            <button id="deleteAccountScheduleBtn" type="button" class="secondary danger-btn">⚠️ Schedule Account Deletion</button>
+                        </div>
+                        <div id="privacyResult" class="status"></div>
+                    </article>
+                </section>
+            </div>
+        </main>
+        <div id="modal" class="modal hidden">
+            <div><button class="close" data-action="close">×</button>
+                <h2>New note</h2>
+                <p>Capture an idea for your knowledge base.</p>
+                <form id="noteForm" novalidate>
+                    <label>Title <span class="char-count" id="noteTitleCount">0 / 500</span>
+                        <input id="noteTitle" placeholder="Give your note a clear title">
+                    </label>
+                    <div class="grid">
+                        <label>Category
+                            <select id="noteCategory">
+                                <option value="General">General</option>
+                                <option value="Work">Work</option>
+                                <option value="Study">Study</option>
+                                <option value="Personal">Personal</option>
+                            </select>
+                        </label>
+                        <label>Priority
+                            <select id="notePriority">
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="grid">
+                        <label>Tags (comma-separated)
+                            <input id="noteTags" placeholder="e.g. aws, qa, architecture">
+                        </label>
+                        <label class="inline-check pin-check">
+                            <input id="notePinned" type="checkbox"> Pin note to top
+                        </label>
+                    </div>
+                    <div class="editor-tabs">
+                        <button id="noteModeWriteBtn" type="button" class="tab-btn active">Write</button>
+                        <button id="noteModePreviewBtn" type="button" class="tab-btn">Markdown Preview</button>
+                        <span id="noteWritingStats" class="char-count" style="margin-left: auto;">0 words · ~1 min read</span>
+                    </div>
+                    <label id="noteContentLabel">Content <span class="char-count" id="noteContentCount">0 / 50,000</span>
+                        <textarea id="noteContent" placeholder="Write your note here... (supports # headings, **bold**, `code`, - lists)"></textarea>
+                    </label>
+                    <div id="noteMarkdownPreview" class="md-preview hidden"></div>
+                    <div class="end"><button type="button" class="secondary" data-action="close">Cancel</button><button
+                            type="submit" class="primary">Create note</button></div>
+                    <div id="noteCreateResult" class="status"></div>
+                </form>
+            </div>
+        </div>
+        <div id="editModal" class="modal hidden">
+            <div><button class="close" data-action="close">×</button>
+                <h2>Edit note</h2>
+                <p>Update your note details.</p>
+                <form id="editNoteForm" novalidate>
+                    <input id="editNoteId" type="hidden">
+                    <label>Title <span class="char-count" id="editNoteTitleCount">0 / 500</span>
+                        <input id="editNoteTitle" placeholder="Give your note a clear title">
+                    </label>
+                    <div class="grid">
+                        <label>Category
+                            <select id="editNoteCategory">
+                                <option value="General">General</option>
+                                <option value="Work">Work</option>
+                                <option value="Study">Study</option>
+                                <option value="Personal">Personal</option>
+                            </select>
+                        </label>
+                        <label>Priority
+                            <select id="editNotePriority">
+                                <option value="Medium">Medium</option>
+                                <option value="High">High</option>
+                                <option value="Low">Low</option>
+                            </select>
+                        </label>
+                    </div>
+                    <div class="grid">
+                        <label>Tags (comma-separated)
+                            <input id="editNoteTags" placeholder="e.g. aws, qa, architecture">
+                        </label>
+                        <label class="inline-check pin-check">
+                            <input id="editNotePinned" type="checkbox"> Pin note to top
+                        </label>
+                    </div>
+                    <div class="editor-tabs">
+                        <button id="editModeWriteBtn" type="button" class="tab-btn active">Write</button>
+                        <button id="editModePreviewBtn" type="button" class="tab-btn">Markdown Preview</button>
+                        <button id="toggleEditHistoryBtn" type="button" class="tab-btn">History (<span id="editVersionCount">0</span>)</button>
+                        <span id="editWritingStats" class="char-count" style="margin-left: auto;">0 words · ~1 min read</span>
+                    </div>
+                    <label id="editNoteContentLabel">Content <span class="char-count" id="editNoteContentCount">0 / 50,000</span>
+                        <textarea id="editNoteContent" placeholder="Write your note here..."></textarea>
+                    </label>
+                    <div id="editMarkdownPreview" class="md-preview hidden"></div>
+                    <div id="editVersionHistory" class="version-drawer hidden">
+                        <strong>Revision History</strong>
+                        <ul id="editVersionsList" class="version-list"></ul>
+                    </div>
+                    <div id="editUnsavedGuard" class="unsaved-guard hidden">
+                        <span>You have unsaved changes. Discard them?</span>
+                        <div>
+                            <button id="keepEditingBtn" type="button" class="secondary">Keep editing</button>
+                            <button id="confirmDiscardEditBtn" type="button" class="primary danger-btn">Discard</button>
+                        </div>
+                    </div>
+                    <div class="end"><button type="button" class="secondary" data-action="close">Cancel</button><button
+                            type="submit" class="primary">Save changes</button></div>
+                    <div id="noteEditResult" class="status"></div>
+                </form>
+            </div>
+        </div>
+        <div id="commandPalette" class="modal hidden" role="dialog" aria-label="Command Palette">
+            <div class="cmd-box">
+                <div class="cmd-header">
+                    <input id="commandInput" type="search" placeholder="Type a command or page (e.g. notes, billing, new, export)...">
+                    <button id="closeCommandPaletteBtn" type="button" class="secondary">Esc</button>
+                </div>
+                <ul id="commandList" class="cmd-list"></ul>
+            </div>
+        </div>
+        <div id="importModal" class="modal hidden" role="dialog" aria-label="Import Notes JSON">
+            <div><button class="close" id="closeImportModalBtn" type="button">×</button>
+                <h2>Import Notes Backup (JSON)</h2>
+                <p>Restore notes from an exported Mindspace JSON file with conflict handling.</p>
+                <div class="grid" style="margin: 12px 0;">
+                    <label>JSON Backup File
+                        <input id="importNotesFile" type="file" accept=".json,application/json">
+                    </label>
+                    <label>Duplicate Handling
+                        <select id="importConflictMode">
+                            <option value="skip">Skip existing titles</option>
+                            <option value="overwrite">Overwrite / update metadata</option>
+                        </select>
+                    </label>
+                </div>
+                <div id="importResult" class="status"></div>
+                <div class="end">
+                    <button id="cancelImportBtn" type="button" class="secondary">Close</button>
+                    <button id="runImportBtn" type="button" class="primary">Import Notes</button>
+                </div>
+            </div>
+        </div>
+        <div id="collectionsModal" class="modal hidden" role="dialog" aria-label="Manage Collections">
+            <div><button class="close" id="closeCollectionsModalBtn" type="button">×</button>
+                <h2>Custom Collections</h2>
+                <p>Organize your workspace with custom note collections.</p>
+                <div class="promo-row" style="margin-bottom: 12px;">
+                    <label>New Collection Name
+                        <input id="newCollectionName" placeholder="e.g. Patriot Pay QA" maxlength="30">
+                    </label>
+                    <button id="addCollectionBtn" type="button" class="primary">Add</button>
+                </div>
+                <div id="collectionsStatus" class="status"></div>
+                <ul id="collectionsList" class="collections-list"></ul>
+            </div>
+        </div>
+        <div id="refundModal" class="modal hidden" role="dialog" aria-label="Request Refund">
+            <div><button class="close" id="closeRefundModalBtn" type="button">×</button>
+                <h2>Request Refund / Dispute</h2>
+                <p>Submit a refund request for invoice <strong id="refundInvoiceLabel"></strong>.</p>
+                <input id="refundInvoiceId" type="hidden">
+                <label>Reason Category
+                    <select id="refundReasonCategory">
+                        <option value="">Select reason</option>
+                        <option value="Duplicate Charge">Duplicate Charge</option>
+                        <option value="Service Issue">Service Issue</option>
+                        <option value="Accidental Purchase">Accidental Purchase</option>
+                    </select>
+                </label>
+                <label style="margin-top: 10px;">Details (min 10 characters)
+                    <textarea id="refundReasonDetails" placeholder="Describe the issue clearly..."></textarea>
+                </label>
+                <div id="refundResult" class="status"></div>
+                <div class="end">
+                    <button id="cancelRefundBtn" type="button" class="secondary">Cancel</button>
+                    <button id="submitRefundBtn" type="button" class="primary danger-btn">Submit Refund Request</button>
+                </div>
+            </div>
+        </div>
+        <div id="templateModal" class="modal hidden" role="dialog" aria-label="Choose Template">
+            <div><button class="close" id="closeTemplateModalBtn" type="button">×</button>
+                <h2>Choose Note Template</h2>
+                <p>Start with a structured outline for your knowledge capture.</p>
+                <div class="cards" style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 16px 0;">
+                    <div class="card template-card surface" data-template="meeting" style="padding:16px; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer;">
+                        <strong>📅 Meeting Notes</strong>
+                        <p style="font-size:12px; color:#64748b; margin-top:4px;">Attendees, agenda, discussion notes, and action items.</p>
+                    </div>
+                    <div class="card template-card surface" data-template="study" style="padding:16px; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer;">
+                        <strong>📚 Study Guide</strong>
+                        <p style="font-size:12px; color:#64748b; margin-top:4px;">Key definitions, concepts, summary, and practice questions.</p>
+                    </div>
+                    <div class="card template-card surface" data-template="sop" style="padding:16px; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer;">
+                        <strong>📋 SOP / Procedure</strong>
+                        <p style="font-size:12px; color:#64748b; margin-top:4px;">Objective, prerequisites, step-by-step instructions, and checklist.</p>
+                    </div>
+                    <div class="card template-card surface" data-template="invoice_memo" style="padding:16px; border:1px solid #e2e8f0; border-radius:8px; cursor:pointer;">
+                        <strong>💰 Invoice / Expense Memo</strong>
+                        <p style="font-size:12px; color:#64748b; margin-top:4px;">Vendor info, line items, 18% GST calculation, and totals.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div id="shareLinkModal" class="modal hidden" role="dialog" aria-label="Share Note">
+            <div><button class="close" id="closeShareLinkModalBtn" type="button">×</button>
+                <h2>Create Shareable Note Link</h2>
+                <p>Generate an expiring, password-protected public link.</p>
+                <label>Select Note to Share
+                    <select id="shareLinkNoteSelect"></select>
+                </label>
+                <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 10px;">
+                    <label>PIN Code (Optional)
+                        <input id="shareLinkPin" placeholder="4-6 digit PIN" maxlength="6">
+                    </label>
+                    <label>Link Expiry
+                        <select id="shareLinkExpiry">
+                            <option value="24">Expires in 24 Hours</option>
+                            <option value="72" selected>Expires in 3 Days</option>
+                            <option value="168">Expires in 7 Days</option>
+                            <option value="720">Expires in 30 Days</option>
+                        </select>
+                    </label>
+                </div>
+                <div id="shareLinkResult" class="status" style="margin-top: 12px;"></div>
+                <div class="end" style="margin-top: 16px;">
+                    <button id="cancelShareLinkBtn" type="button" class="secondary">Cancel</button>
+                    <button id="generateShareLinkBtn" type="button" class="primary">Generate Link</button>
+                </div>
+            </div>
+        </div>
+        <div id="topupModal" class="modal hidden" role="dialog" aria-label="Top up Wallet">
+            <div><button class="close" id="closeTopupModalBtn" type="button">×</button>
+                <h2>Top-up Wallet Credits</h2>
+                <p>Add instant credits via Razorpay to pay for subscriptions and seat upgrades.</p>
+                <div class="grid" style="grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 16px 0;">
+                    <button type="button" class="secondary topup-amt-btn" data-amt="100">₹100</button>
+                    <button type="button" class="secondary topup-amt-btn" data-amt="250">₹250</button>
+                    <button type="button" class="primary topup-amt-btn" data-amt="500">₹500</button>
+                    <button type="button" class="secondary topup-amt-btn" data-amt="1000">₹1,000</button>
+                </div>
+                <label>Custom Amount (₹)
+                    <input id="customTopupAmount" type="number" min="50" max="50000" value="500">
+                </label>
+                <div id="topupResult" class="status"></div>
+                <div class="end" style="margin-top: 16px;">
+                    <button id="cancelTopupBtn" type="button" class="secondary">Cancel</button>
+                    <button id="submitTopupBtn" type="button" class="primary">Proceed to Pay</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="js/google-auth.js"></script>
+    <script src="js/app.js?v=5"></script>
+</body>
+
+</html>

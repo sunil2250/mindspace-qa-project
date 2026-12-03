@@ -1,0 +1,29 @@
+{
+  "name": "cognito_app_separated",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "start": "node -e \"const http=require('http'),fs=require('fs'),path=require('path');const m={'.html':'text/html; charset=utf-8','.js':'application/javascript; charset=utf-8','.css':'text/css; charset=utf-8','.json':'application/json; charset=utf-8'};http.createServer((q,s)=>{const u=(q.url||'/').split('?')[0];const f=path.join(process.cwd(),u==='/'?'index.html':u);if(!f.startsWith(process.cwd())){s.writeHead(403);return s.end('Forbidden');}fs.readFile(f,(e,d)=>{if(e){s.writeHead(404);return s.end('Not Found');}s.writeHead(200,{'Content-Type':m[path.extname(f)]||'application/octet-stream'});s.end(d);});}).listen(8000,'127.0.0.1',()=>console.log('Mindspace running at http://localhost:8000'));\"",
+    "test": "playwright test",
+    "test:api": "playwright test --project=api",
+    "test:chrome": "playwright test --project=chromium",
+    "test:live": "playwright test --project=chromium --headed --workers=1",
+    "test:ui": "playwright test --ui",
+    "test:debug": "playwright test --project=chromium --debug",
+    "test:report": "playwright show-report",
+    "codegen": "playwright codegen http://localhost:8000 --output=tests/raw-codegen.spec.js",
+    "codegen:auth": "playwright test --project=setup && playwright codegen http://localhost:8000 --load-storage=playwright/.auth/user.json --output=tests/raw-codegen.spec.js",
+    "load:smoke": "node load-tests/run-load.mjs --profile=smoke",
+    "load:stress": "node load-tests/run-load.mjs --profile=load",
+    "load:spike": "node load-tests/run-load.mjs --profile=spike"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "devDependencies": {
+    "@playwright/test": "^1.64.0",
+    "@types/node": "^26.6.5"
+  }
+}
